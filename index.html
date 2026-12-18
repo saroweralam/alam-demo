@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alam Italian Restaurant</title>
+<meta name="description" content="Assistente virtuale · Virtual assistant — orari, prenotazioni, menu, allergeni / hours, booking, menu, allergens">
+<meta property="og:title" content="Alam Italian Restaurant">
+<meta property="og:description" content="Assistente virtuale · Virtual assistant — orari, prenotazioni, menu, allergeni / hours, booking, menu, allergens">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A restaurant assistant chat page in Italian and English. Guests type questions about hours, booking, menu, allergens, takeaway or parking and get the restaurant's own answers. It also has a WhatsApp button and a checklist of which answers are ready or still missing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1a18,#f3eee9);--muted:light-dark(#6b625c,#b3aaa3);--red:#a8261c;--red2:light-dark(#fbe9e6,#3a1a16);--line:light-dark(#ece6e1,#2e2724);--bubble:light-dark(#f4f1ee,#26201d);--gold:#f2b632;--wa:#1f8f4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:700 clamp(32px,6vw,48px)/1.05 "Playfair Display",Georgia,serif;margin:0}
+header p{margin:8px 0 0;opacity:.92}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lang{display:flex;gap:6px;flex:none}
+.lang button{min-height:44px;min-width:56px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:0 12px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--red)}
+.demo{display:inline-block;margin-top:12px;background:var(--gold);color:#2b1d00;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding:20px 16px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.chat{height:75vh}header{padding:16px 16px 14px}header p{display:none}}
+.chat{display:flex;flex-direction:column;height:min(560px,70vh);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:var(--bubble);border-bottom-left-radius:4px}
+.m.f{background:var(--red2)}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+form button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.side h2,section h2{font:700 22px/1.2 "Playfair Display",Georgia,serif;margin:0 0 10px}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:14px;min-height:48px}
+.side p{color:var(--muted);font-size:14px;margin:8px 0 18px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.count{font-size:15px;margin:8px 0 0}
+section{padding:8px 16px 40px}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+li{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+li b{display:block;font-size:14px}
+li span{font-size:14px;color:var(--muted)}
+li.no{border-style:dashed}li.no b::before{content:"○ ";color:var(--red)}li.ok b::before{content:"✓ ";color:var(--wa)}
+footer{color:var(--muted);font-size:13px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1 id="name">Alam Italian Restaurant</h1>
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" data-l="it" aria-pressed="true">IT</button>
+      <button type="button" data-l="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <p id="sub">Assistente virtuale — chiedi orari, prenotazioni, menu, allergeni, asporto.</p>
+  <span class="demo" id="demo" hidden>DEMO — informazioni di prova</span>
+</div></header>
+
+<main class="wrap">
+  <div class="chat">
+    <div id="log" role="log" aria-live="polite"></div>
+    <form id="f" autocomplete="off">
+      <label for="q" style="position:absolute;left:-9999px">Domanda</label>
+      <input id="q" maxlength="300" placeholder="Scrivi la tua domanda…">
+      <button type="submit" id="send">Invia</button>
+    </form>
+  </div>
+  <div class="side">
+    <h2 id="h-wa">Scrivici su WhatsApp</h2>
+    <a class="wa" href="https://wa.me/393532152597" target="_blank" rel="noopener">WhatsApp · +39 353 215 2597</a>
+    <p><span id="wa-note">Apre WhatsApp con il ristorante. Telefono:</span> +39 353 215 2597</p>
+    <h2 id="h-ready">Risposte pronte</h2>
+    <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
+    <p class="count" id="pcount"></p>
+  </div>
+</main>
+
+<section class="wrap">
+  <h2 id="h-topics">Cosa sa l'assistente</h2>
+  <ul id="topics"></ul>
+</section>
+<footer class="wrap" id="foot">Le risposte vengono solo dalle informazioni del ristorante. Per allergie chiedere sempre al personale. Nessun messaggio viene salvato.</footer>
+
+<script>/*
+ * Reusable FAQ engine — AIOS FAQ chatbot
+ * Deterministic matching. No network, no AI model, no storage.
+ * Knows nothing about any business: all content comes from the FAQ data passed in.
+ *
+ * Data format (both forms accepted):
+ *   questions / keywords: ["..."]            or { "it": ["..."], "en": ["..."] }
+ *   answer, fallback, welcome, notice, emptyPrompt: "text" or { "it": "...", "en": "..." }
+ *   priority: true  -> safety entry (allergens etc.): wins whenever it matches
+ * Spelling: a word the engine does not know (5+ letters) is replaced by the ONE known word that is
+ * 1 edit away (2 edits for 8+ letters). If two known words are equally close, the word is left alone.
+ * server/faq_engine.py must follow exactly the same rules.
+ * With language-specific texts, the engine replies in the language the guest wrote in.
+ */
+(function (root) {
+  "use strict";
+
+  var STOP = {
+    en: ["a", "an", "the", "is", "are", "do", "does", "you", "your", "i", "me", "my", "we", "can",
+      "what", "when", "where", "which", "how", "to", "of", "in", "on", "at", "for", "it", "there",
+      "be", "have", "has", "please", "tell", "about", "any", "and", "or", "s", "this", "that", "with"],
+    it: ["il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "da", "del", "della", "dei",
+      "in", "su", "per", "con", "e", "o", "che", "chi", "come", "dove", "quando", "quale", "quali",
+      "voi", "vostro", "vostra", "siete", "si", "ci", "mi", "posso", "potete", "avete", "l", "c",
+      "al", "alla", "nel", "nella", "sono", "ho", "vorrei", "anche", "non", "ma", "mio", "mia"]
+  };
+  var STOPWORDS = new Set(STOP.en.concat(STOP.it));
+  var MIN_SCORE = 0.6;
+  // Guardrail G2 (see GUARDRAILS.md): a normal answer needs at least this share of the question's
+  // distinct content words to belong to the matched topic (questions with 3+ such words).
+  var MIN_COVERAGE = 0.4;
+
+  function normalize(text) {
+    return String(text == null ? "" : text)
+      .toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function words(text) { return normalize(text).split(" ").filter(Boolean); }
+
+  // Optimal string alignment distance (insert, delete, replace, swap of two neighbours), stops early above max.
+  function editDistance(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev2 = null, prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev.push(j);
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      var rowMin = i;
+      for (j = 1; j <= b.length; j++) {
+        var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        var v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur.push(v);
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function maxEdits(word) {
+    if (word.length < 5 || /\d/.test(word)) return 0;
+    return word.length >= 8 ? 2 : 1;
+  }
+  function tokens(text) { return words(text).filter(function (t) { return !STOPWORDS.has(t); }); }
+
+  // ["a"] -> {"*": ["a"]};  {it: [...]} stays as is
+  function byLang(value) {
+    if (!value) return {};
+    return Array.isArray(value) ? { "*": value } : value;
+  }
+  function allOf(value) {
+    var m = byLang(value), out = [];
+    Object.keys(m).forEach(function (k) { out = out.concat(m[k]); });
+    return out;
+  }
+
+  function validate(data) {
+    if (!data || !Array.isArray(data.faqs) || data.faqs.length === 0) {
+      throw new Error("FAQ data must contain a non-empty 'faqs' array.");
+    }
+    if (!data.fallback) throw new Error("FAQ data must contain a 'fallback' message.");
+    data.faqs.forEach(function (f, i) {
+      if (!f.id || !f.answer || allOf(f.questions).length === 0) {
+        throw new Error("FAQ entry " + i + " needs id, answer and questions.");
+      }
+    });
+  }
+
+  function createFaqEngine(data) {
+    validate(data);
+    var defaultLang = data.defaultLanguage || "en";
+
+    // Words that show which language a guest is writing in.
+    var langVocab = {};
+    function addVocab(lang, list) {
+      if (lang === "*") return;
+      langVocab[lang] = langVocab[lang] || new Set(STOP[lang] || []);
+      list.forEach(function (t) { words(t).forEach(function (w) { langVocab[lang].add(w); }); });
+    }
+    (data.languages || []).forEach(function (l) { addVocab(l, []); });
+
+    var entries = data.faqs.map(function (f) {
+      var qs = byLang(f.questions), ks = byLang(f.keywords);
+      Object.keys(qs).forEach(function (l) { addVocab(l, qs[l]); });
+      Object.keys(ks).forEach(function (l) { addVocab(l, ks[l]); });
+      var e = {
+        id: f.id,
+        priority: f.priority === true,
+        answer: f.answer,
+        exact: new Set(allOf(f.questions).map(normalize)),
+        patterns: allOf(f.questions).map(function (q) { return new Set(tokens(q)); })
+          .filter(function (s) { return s.size > 0; }),
+        keywords: new Set(allOf(f.keywords).map(normalize))
+      };
+      // All words this entry knows, used to break ties between equally scored entries.
+      e.vocab = new Set(e.keywords);
+      e.patterns.forEach(function (p) { p.forEach(function (t) { e.vocab.add(t); }); });
+      return e;
+    });
+
+    // Every word the engine knows, for spelling correction.
+    var known = new Set(STOPWORDS);
+    Object.keys(langVocab).forEach(function (l) { langVocab[l].forEach(function (w) { known.add(w); }); });
+    entries.forEach(function (e) { e.vocab.forEach(function (v) { words(v).forEach(function (w) { known.add(w); }); }); });
+    var knownList = Array.from(known).sort();
+    var corrections = new Map();
+
+    function correct(word) {
+      if (known.has(word)) return word;
+      var max = maxEdits(word);
+      if (max === 0) return word;
+      if (corrections.has(word)) return corrections.get(word);
+      var best = max + 1, found = [];
+      knownList.forEach(function (k) {
+        var d = editDistance(word, k, max);
+        if (d < best) { best = d; found = [k]; }
+        else if (d === best && d <= max) found.push(k);
+      });
+      var out = found.length === 1 ? found[0] : word;   // ambiguous: leave it alone
+      corrections.set(word, out);
+      return out;
+    }
+    function correctedWords(question) { return words(question).map(correct); }
+
+    function detectLanguage(ws) {
+      var best = defaultLang, bestHits = 0;
+      Object.keys(langVocab).forEach(function (l) {
+        var hits = ws.filter(function (w) { return langVocab[l].has(w); }).length;
+        if (hits > bestHits) { best = l; bestHits = hits; }
+      });
+      return best;
+    }
+
+    function pick(value, lang) {
+      if (value == null || typeof value === "string") return value;
+      return value[lang] || value[defaultLang] || value[Object.keys(value)[0]];
+    }
+
+    function score(entry, qNorm, qTokens) {
+      if (entry.exact.has(qNorm)) return 1;
+      if (qTokens.length === 0) return 0;
+      var best = 0;
+      entry.patterns.forEach(function (p) {
+        var hits = 0;
+        p.forEach(function (t) { if (qTokens.indexOf(t) !== -1) hits++; });
+        // A one-word pattern is no stronger than a keyword; ties go to the entry covering more words.
+        best = Math.max(best, p.size === 1 ? Math.min(hits, 0.75) : hits / p.size);
+      });
+      for (var i = 0; i < qTokens.length; i++) {
+        if (entry.keywords.has(qTokens[i])) { best = Math.max(best, 0.75); break; }
+      }
+      return best;
+    }
+
+    function answer(question) {
+      var qNorm = normalize(question);
+      var ws = correctedWords(question);
+      var lang = detectLanguage(ws);
+      if (!qNorm) return { type: "empty", lang: lang, text: pick(data.emptyPrompt, lang) || "Please type a question." };
+      var qTokens = ws.filter(function (t) { return !STOPWORDS.has(t); });
+      var bestEntry = null, bestScore = 0, bestCover = 0;
+      // Safety first: if a priority entry (e.g. allergens) matches at all, only priority entries compete.
+      var safety = entries.some(function (e) { return e.priority && score(e, qNorm, qTokens) >= MIN_SCORE; });
+      entries.forEach(function (e) {
+        if (safety && !e.priority) return;
+        var s = score(e, qNorm, qTokens);
+        var cover = qTokens.filter(function (t) { return e.vocab.has(t); }).length;
+        if (s > bestScore || (s === bestScore && s > 0 && cover > bestCover)) {
+          bestScore = s; bestEntry = e; bestCover = cover;
+        }
+      });
+      // Guardrail G2: off-topic questions that only share one word with a topic get the fallback.
+      // Safety (priority) entries are exempt: an allergy mention always gets the safety answer.
+      if (bestEntry && !bestEntry.priority) {
+        var content = Array.from(new Set(qTokens)).filter(function (t) { return !/^\d+$/.test(t); });
+        var known = content.filter(function (t) { return bestEntry.vocab.has(t); }).length;
+        if (content.length >= 3 && known / content.length < MIN_COVERAGE) bestEntry = null;
+      }
+      if (bestEntry && bestScore >= MIN_SCORE) {
+        return { type: "answer", id: bestEntry.id, lang: lang, text: pick(bestEntry.answer, lang), score: bestScore };
+      }
+      return { type: "fallback", lang: lang, text: pick(data.fallback, lang) };
+    }
+
+    return {
+      answer: answer,
+      text: function (key, lang) { return pick(data[key], lang || defaultLang); },
+      name: data.businessName || "",
+      isDemo: data.demo === true
+    };
+  }
+
+  var api = { createFaqEngine: createFaqEngine, normalize: normalize, editDistance: editDistance, MIN_SCORE: MIN_SCORE, MIN_COVERAGE: MIN_COVERAGE };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.FaqEngine = api;
+})(this);
+</script>
+<script id="faq-data" type="application/json">{"generatedFrom": {"bank": "AIOS-RESTAURANT-QUESTION-BANK", "bankVersion": "1.1.0", "profile": "alam-italian-restaurant"}, "demo": true, "businessName": "Alam Italian Restaurant (demo)", "languages": ["it", "en"], "defaultLanguage": "it", "welcome": {"it": "Benvenuti da Alam Italian Restaurant! Sono l'assistente virtuale. Chiedimi di orari, prenotazioni, menu, allergeni, asporto e altro.", "en": "Welcome to Alam Italian Restaurant! I am the virtual assistant. Ask me about hours, booking, menu, allergens, takeaway and more."}, "fallback": {"it": "Mi dispiace, non ho questa informazione. Chiama il ristorante al +39 353 215 2597.", "en": "Sorry, I don't have that information. Please call the restaurant on +39 353 215 2597."}, "emptyPrompt": {"it": "Scrivi una domanda.", "en": "Please type a question."}, "inputPlaceholder": {"it": "Scrivi la tua domanda… / Type your question…", "en": "Type your question… / Scrivi la tua domanda…"}, "suggestions": {"it": ["Quali sono gli orari?", "Qual è il giorno di chiusura?", "Siete aperti a Natale?", "Fino a che ora si può ordinare?"], "en": ["What are your opening hours?", "Which day are you closed?", "Are you open on Christmas?", "Until what time can I order?"]}, "faqs": [{"id": "opening-hours", "questions": {"it": ["Quali sono gli orari?", "Quali sono gli orari di apertura?", "A che ora aprite?", "A che ora chiudete?", "Siete aperti a pranzo?", "Siete aperti stasera?", "Che orari fate?"], "en": ["What are your opening hours?", "When are you open?", "What time do you open?", "What time do you close?", "Are you open for lunch?", "Are you open tonight?", "What are the times?", "What are your opening times?", "What are your timings?"]}, "keywords": {"it": ["orari", "orario", "aperti", "aprite", "chiudete", "pranzo", "cena"], "en": ["hours", "open", "lunch", "dinner", "times", "timings", "opening"]}, "answer": {"it": "[DEMO] Orari: Pranzo 10:00–15:00, cena 18:00–24:00.", "en": "[DEMO] Opening hours: Lunch 10:00–15:00, dinner 18:00–24:00."}}, {"id": "closed-days", "questions": {"it": ["Qual è il giorno di chiusura?", "Siete aperti la domenica?", "Siete aperti il lunedì?", "Siete aperti oggi?"], "en": ["Which day are you closed?", "Are you open on Sunday?", "Are you open on Monday?", "Are you open today?"]}, "keywords": {"it": ["chiusura", "chiusi", "chiuso", "domenica", "lunedi", "martedi", "oggi"], "en": ["closed", "sunday", "monday", "tuesday", "today"]}, "answer": {"it": "[DEMO] Giorni di chiusura: Lunedì.", "en": "[DEMO] Closing days: Monday."}}, {"id": "holidays", "questions": {"it": ["Siete aperti a Natale?", "Siete aperti a Capodanno?", "Siete aperti a Ferragosto?", "Siete aperti nei giorni festivi?", "Quando chiudete per ferie?"], "en": ["Are you open on Christmas?", "Are you open on New Year's Eve?", "Are you open on public holidays?", "When do you close for holidays?"]}, "keywords": {"it": ["natale", "capodanno", "ferragosto", "pasqua", "festivi", "ferie", "vacanze"], "en": ["christmas", "easter", "holiday", "holidays", "vacation"]}, "answer": {"it": "[DEMO] Festività e ferie: Chiuso a Natale.", "en": "[DEMO] Holidays: Closed on Christmas Day."}}, {"id": "last-order", "questions": {"it": ["Fino a che ora si può ordinare?", "Qual è l'ultimo orario per ordinare?", "Fino a che ora servite?"], "en": ["Until what time can I order?", "When is the last order?", "How late is the kitchen open?"]}, "keywords": {"it": ["ultimo", "ultima", "fino"], "en": ["last", "until", "kitchen"]}, "answer": {"it": "[DEMO] Ultimi ordini: La cucina prende ordini fino a un'ora prima della chiusura.", "en": "[DEMO] Last orders: The kitchen takes orders until one hour before closing."}}, {"id": "reservations", "questions": {"it": ["Posso prenotare un tavolo?", "Come posso prenotare?", "Accettate prenotazioni?", "Bisogna prenotare?", "Vorrei prenotare per stasera"], "en": ["Can I book a table?", "How do I make a reservation?", "Do you take reservations?", "Do I need to book?", "I would like to book for tonight"]}, "keywords": {"it": ["prenotare", "prenotazione", "prenotazioni", "tavolo", "prenoto"], "en": ["book", "booking", "reservation", "reserve", "table"]}, "answer": {"it": "[DEMO] L'assistente non registra prenotazioni né ordini. Per prenotare: Per telefono o WhatsApp.", "en": "[DEMO] This assistant does not take bookings or orders. To book: By phone or WhatsApp."}}, {"id": "booking-change", "questions": {"it": ["Posso cancellare la prenotazione?", "Posso cambiare la prenotazione?", "Come disdico la prenotazione?", "Posso spostare l'orario della prenotazione?"], "en": ["Can I cancel my booking?", "Can I change my reservation?", "How do I cancel my reservation?", "Can I move my booking to another time?"]}, "keywords": {"it": ["cancellare", "disdire", "disdico", "annullare", "spostare", "modificare"], "en": ["cancel", "cancellation", "change", "modify", "move", "reschedule"]}, "answer": {"it": "[DEMO] L'assistente non registra prenotazioni né ordini. Modifiche e cancellazioni: Per cancellare, avvisateci almeno un'ora prima.", "en": "[DEMO] This assistant does not take bookings or orders. Changes and cancellations: To cancel, please tell us at least one hour before."}}, {"id": "late-arrival", "questions": {"it": ["Cosa succede se arrivo in ritardo?", "Sono in ritardo, tenete il tavolo?", "Quanto tempo tenete il tavolo?"], "en": ["What happens if I arrive late?", "I am running late, will you keep my table?", "How long do you hold the table?"]}, "keywords": {"it": ["ritardo", "tardi", "tenete"], "en": ["late", "delay", "hold", "keep"]}, "answer": {"it": "[DEMO] In caso di ritardo: Teniamo il tavolo per 15 minuti.", "en": "[DEMO] If you are late: We hold the table for 15 minutes."}}, {"id": "groups", "questions": {"it": ["Avete posto per un gruppo di 15 persone?", "Possiamo venire in 20 persone?", "Accettate gruppi numerosi?"], "en": ["Can you take a large group?", "Do you have space for 15 people?", "Can we come with 20 people?"]}, "keywords": {"it": ["gruppo", "gruppi", "persone", "numerosi"], "en": ["group", "groups", "people", "large"]}, "answer": {"it": "[DEMO] Gruppi: Fino a 40 persone.", "en": "[DEMO] Groups: Up to 40 people."}}, {"id": "events", "questions": {"it": ["Organizzate feste di compleanno?", "Fate cene aziendali?", "Avete una sala privata?", "Possiamo festeggiare un compleanno?"], "en": ["Do you host birthday parties?", "Do you do corporate dinners?", "Do you have a private room?", "Can we celebrate a birthday?"]}, "keywords": {"it": ["compleanno", "festa", "feste", "aziendale", "aziendali", "evento", "eventi", "privata", "festeggiare", "laurea"], "en": ["birthday", "party", "corporate", "event", "events", "private", "celebrate"]}, "answer": {"it": "[DEMO] Feste ed eventi: Sì, organizziamo compleanni e cene di gruppo: chiamateci per i dettagli.", "en": "[DEMO] Parties and events: Yes, we host birthdays and group dinners: call us for details."}}, {"id": "menu", "questions": {"it": ["Posso vedere il menu?", "Che piatti avete?", "Cosa c'è nel menu?", "Avete il menu online?", "Che tipo di cucina fate?"], "en": ["Can I see the menu?", "What dishes do you have?", "What is on the menu?", "Is your menu online?", "What kind of food do you serve?"]}, "keywords": {"it": ["menu", "piatti", "cucina", "specialita"], "en": ["menu", "dishes", "food", "cuisine", "speciality", "specialty"]}, "answer": {"it": "[DEMO] Il nostro menu: Cucina tradizionale italiana: antipasti, primi di pasta fresca, secondi di carne e pesce, pizza e dolci fatti in casa.", "en": "[DEMO] Our menu: Traditional Italian food: starters, fresh pasta, meat and fish main courses, pizza and homemade desserts."}}, {"id": "prices", "questions": {"it": ["Quanto si spende?", "Quali sono i prezzi?", "Quanto costa una cena?", "È caro?"], "en": ["How much does it cost?", "What are your prices?", "How much is a dinner?", "Is it expensive?"]}, "keywords": {"it": ["prezzo", "prezzi", "costa", "costo", "spende", "caro"], "en": ["price", "prices", "cost", "expensive", "cheap"]}, "answer": {"it": "[DEMO] Prezzi indicativi: Circa 20 € a persona.", "en": "[DEMO] Typical prices: About €20 per person."}}, {"id": "cover-charge", "questions": {"it": ["C'è il coperto?", "Quanto costa il coperto?", "Il pane si paga?"], "en": ["Is there a cover charge?", "How much is the cover charge?", "What is the coperto?"]}, "keywords": {"it": ["coperto", "servizio"], "en": ["cover", "service"]}, "answer": {"it": "[DEMO] Coperto: 3 € a persona.", "en": "[DEMO] Cover charge (coperto): €3 per person."}}, {"id": "pizza", "questions": {"it": ["Fate la pizza?", "Fate la pizza anche a pranzo?", "Avete il forno a legna?", "Che pizze avete?"], "en": ["Do you have pizza?", "Do you serve pizza at lunch?", "Do you have a wood-fired oven?", "Which pizzas do you have?"]}, "keywords": {"it": ["pizza", "pizze", "forno", "legna"], "en": ["pizza", "pizzas", "oven"]}, "answer": {"it": "[DEMO] Pizza: Sì, pizza cotta nel forno a legna.", "en": "[DEMO] Pizza: Yes, wood-fired pizza."}}, {"id": "wine", "questions": {"it": ["Che vini avete?", "Avete il vino della casa?", "Avete una carta dei vini?", "Avete birra artigianale?"], "en": ["What wines do you have?", "Do you have house wine?", "Do you have a wine list?", "Do you have craft beer?"]}, "keywords": {"it": ["vino", "vini", "birra", "birre", "bere", "bevande"], "en": ["wine", "wines", "beer", "drinks", "drink"]}, "answer": {"it": "[DEMO] Vini e bevande: Sì, abbiamo vini e bevande.", "en": "[DEMO] Wine and drinks: Yes, we have wine and drinks."}}, {"id": "allergens", "questions": {"it": ["Avete la lista degli allergeni?", "Sono allergico, cosa posso mangiare?", "Avete informazioni sugli allergeni?", "Questo piatto contiene frutta a guscio?", "Quali ingredienti ci sono in questo piatto?", "Ho una reazione allergica, cosa posso mangiare?"], "en": ["Do you have allergen information?", "I have a food allergy", "Which dishes contain nuts?", "Does this dish contain nuts?", "What ingredients are in this dish?", "Is this dish safe for my allergy?"]}, "keywords": {"it": ["allergeni", "allergene", "allergia", "allergie", "allergico", "allergica", "intolleranza", "noci", "arachidi", "crostacei", "uova", "intollerante", "intolleranti", "intolleranze", "contiene", "contengono", "ingredienti", "ingrediente", "guscio", "mandorle", "nocciole", "pistacchi", "sesamo", "sedano", "senape", "solfiti", "lupini", "molluschi", "soia", "anafilassi", "epipen", "reazione"], "en": ["allergen", "allergens", "allergy", "allergies", "allergic", "intolerance", "nuts", "peanuts", "shellfish", "eggs", "intolerant", "contain", "contains", "ingredient", "ingredients", "almonds", "hazelnuts", "pistachio", "pistachios", "sesame", "celery", "mustard", "sulphites", "sulfites", "lupin", "molluscs", "mollusks", "soy", "soya", "anaphylaxis", "epipen", "reaction"]}, "answer": {"it": "[DEMO] Allergeni: La lista degli allergeni è disponibile in sala: chiedetela al personale. Per sicurezza, comunica sempre allergie e intolleranze al personale prima di ordinare: l'assistente non può garantire che un piatto sia adatto a te.", "en": "[DEMO] Allergens: The allergen list is available in the restaurant: please ask the staff. For your safety, always tell the staff about allergies and intolerances before ordering: this assistant cannot confirm that a dish is safe for you."}, "priority": true}, {"id": "vegetarian-vegan", "questions": {"it": ["Avete piatti vegetariani?", "Avete piatti vegani?", "Avete opzioni vegane?"], "en": ["Do you have vegetarian dishes?", "Do you have vegan dishes?", "Do you have vegan options?"]}, "keywords": {"it": ["vegetariano", "vegetariana", "vegetariani", "vegetariane", "vegano", "vegana", "vegani", "vegane"], "en": ["vegetarian", "vegan", "veggie", "plant"]}, "answer": {"it": "[DEMO] Vegetariano e vegano: Sì, abbiamo piatti vegetariani.", "en": "[DEMO] Vegetarian and vegan: Yes, we have vegetarian dishes."}}, {"id": "kids", "questions": {"it": ["Avete un menu per bambini?", "Ci sono seggioloni?", "Si può venire con i bambini?"], "en": ["Do you have a kids menu?", "Do you have high chairs?", "Is it child friendly?"]}, "keywords": {"it": ["bambini", "bambino", "bimbi", "seggiolone", "seggioloni", "passeggino"], "en": ["kids", "children", "child", "highchair", "baby", "stroller"]}, "answer": {"it": "[DEMO] Bambini: Sì, i bambini sono benvenuti.", "en": "[DEMO] Children: Yes, children are welcome."}}, {"id": "takeaway", "questions": {"it": ["Fate asporto?", "Posso ordinare da portare via?", "Come si ordina da asporto?"], "en": ["Do you do takeaway?", "Can I order food to take away?", "How do I order takeaway?"]}, "keywords": {"it": ["asporto"], "en": ["takeaway", "takeout", "pickup"]}, "answer": {"it": "[DEMO] L'assistente non registra prenotazioni né ordini. Asporto: Sì, facciamo asporto: ordinate per telefono e ritirate al ristorante.", "en": "[DEMO] This assistant does not take bookings or orders. Takeaway: Yes, we do takeaway: order by phone and pick up at the restaurant."}}, {"id": "delivery", "questions": {"it": ["Fate consegne a domicilio?", "Siete su Glovo?", "Siete su Deliveroo o Just Eat?", "Consegnate a casa?"], "en": ["Do you deliver?", "Do you do home delivery?", "Are you on Glovo or Deliveroo?", "Are you on Just Eat?"]}, "keywords": {"it": ["consegna", "consegne", "domicilio", "consegnate", "glovo", "deliveroo", "justeat"], "en": ["delivery", "deliver", "glovo", "deliveroo", "justeat"]}, "answer": {"it": "[DEMO] Consegna a domicilio: Sì, consegniamo a domicilio con Glovo, Deliveroo e Just Eat.", "en": "[DEMO] Delivery: Yes, we deliver with Glovo, Deliveroo and Just Eat."}}, {"id": "takeaway-time", "questions": {"it": ["Quanto tempo ci vuole per l'asporto?", "Tra quanto è pronto?", "Quanti minuti per una pizza da asporto?"], "en": ["How long does takeaway take?", "How long is the wait?", "How many minutes for a takeaway pizza?"]}, "keywords": {"it": ["minuti", "attesa", "pronto"], "en": ["wait", "minutes", "ready"]}, "answer": {"it": "[DEMO] Tempi di attesa: Circa un'ora.", "en": "[DEMO] Waiting time: About one hour."}}, {"id": "location", "questions": {"it": ["Dove siete?", "Qual è l'indirizzo?", "Come vi raggiungo?", "Dove si trova il ristorante?"], "en": ["Where are you located?", "What is your address?", "How do I get there?", "Where is the restaurant?"]}, "keywords": {"it": ["indirizzo", "raggiungo", "raggiungere", "trova", "zona"], "en": ["address", "location", "located", "directions"]}, "answer": {"it": "[DEMO] Indirizzo: Via delle Gondole 108.", "en": "[DEMO] Address: Via delle Gondole 108."}}, {"id": "parking", "questions": {"it": ["C'è parcheggio?", "Dove posso parcheggiare?", "C'è un parcheggio vicino?"], "en": ["Is there parking?", "Where can I park?", "Is there a car park nearby?"]}, "keywords": {"it": ["parcheggio", "parcheggiare", "auto", "macchina"], "en": ["parking", "park", "car"]}, "answer": {"it": "[DEMO] Parcheggio: Parcheggio sotto il ristorante.", "en": "[DEMO] Parking: Parking below the restaurant."}}, {"id": "outdoor", "questions": {"it": ["Avete tavoli all'aperto?", "C'è un dehors?", "Avete una terrazza?"], "en": ["Do you have outdoor seating?", "Can we sit outside?", "Do you have a terrace?"]}, "keywords": {"it": ["dehors", "terrazza", "fuori", "giardino"], "en": ["outdoor", "outside", "terrace", "garden"]}, "answer": {"it": "[DEMO] Tavoli all'aperto: Sì, abbiamo tavoli all'aperto.", "en": "[DEMO] Outdoor seating: Yes, we have outdoor tables."}}, {"id": "pets", "questions": {"it": ["Posso portare il cane?", "Gli animali sono ammessi?", "Accettate cani?"], "en": ["Are dogs allowed?", "Can I bring my dog?", "Are pets allowed?"]}, "keywords": {"it": ["cane", "cani", "animali", "gatto"], "en": ["dog", "dogs", "pet", "pets"]}, "answer": {"it": "[DEMO] Animali: Sì, gli animali sono benvenuti.", "en": "[DEMO] Pets: Yes, pets are welcome."}}, {"id": "accessibility", "questions": {"it": ["Il locale è accessibile in sedia a rotelle?", "Ci sono barriere architettoniche?", "Avete un bagno per disabili?"], "en": ["Is it wheelchair accessible?", "Do you have an accessible toilet?", "Are there steps at the entrance?"]}, "keywords": {"it": ["rotelle", "disabili", "accessibile", "barriere", "gradini"], "en": ["wheelchair", "accessible", "disabled", "steps", "accessibility"]}, "answer": {"it": "[DEMO] Accessibilità: Sì, il ristorante è accessibile in sedia a rotelle.", "en": "[DEMO] Accessibility: Yes, the restaurant is wheelchair accessible."}}, {"id": "wifi", "questions": {"it": ["Avete il wifi?", "C'è il wifi gratis?"], "en": ["Do you have wifi?", "Is there free wifi?"]}, "keywords": {"it": ["wifi", "internet"], "en": ["wifi", "internet"]}, "answer": {"it": "[DEMO] Wi-Fi: Sì, abbiamo il Wi-Fi: chiedete la password al personale.", "en": "[DEMO] Wi-Fi: Yes, we have Wi-Fi: ask the staff for the password."}}, {"id": "own-cake", "questions": {"it": ["Posso portare la mia torta?", "Si paga per portare una torta?", "Avete torte di compleanno?"], "en": ["Can I bring my own cake?", "Is there a cake fee?", "Do you make birthday cakes?"]}, "keywords": {"it": ["torta", "torte"], "en": ["cake", "cakes"]}, "answer": {"it": "[DEMO] Torte: Sì, potete portare la vostra torta.", "en": "[DEMO] Cakes: Yes, you can bring your own cake."}}, {"id": "gift-vouchers", "questions": {"it": ["Fate buoni regalo?", "Posso regalare una cena?", "Avete gift card?"], "en": ["Do you sell gift vouchers?", "Can I buy a dinner as a gift?", "Do you have gift cards?"]}, "keywords": {"it": ["regalo", "regalare"], "en": ["gift", "voucher"]}, "answer": {"it": "[DEMO] Buoni regalo: Sì, abbiamo buoni regalo.", "en": "[DEMO] Gift vouchers: Yes, we have gift vouchers."}}, {"id": "contact", "questions": {"it": ["Qual è il numero di telefono?", "Come posso contattarvi?", "Avete WhatsApp?", "Posso parlare con qualcuno?"], "en": ["What is your phone number?", "How can I contact you?", "Do you have WhatsApp?", "Can I speak to someone?"]}, "keywords": {"it": ["telefono", "numero", "contattarvi", "contatto", "chiamare", "whatsapp", "email"], "en": ["phone", "number", "contact", "call", "whatsapp", "email"]}, "answer": {"it": "[DEMO] Contatti: +39 353 215 2597", "en": "[DEMO] Contact: +39 353 215 2597"}}], "notice": {"it": "DATI DEMO — ristorante di fantasia. Le informazioni sono solo esempi.", "en": "DEMO DATA — fictional restaurant. All information is an example only."}}</script>
+<script id="faq-topics" type="application/json">[{"id": "opening-hours", "q": {"it": "Quali sono gli orari?", "en": "What are your opening hours?"}, "a": {"it": "[DEMO] Orari: Pranzo 10:00–15:00, cena 18:00–24:00.", "en": "[DEMO] Opening hours: Lunch 10:00–15:00, dinner 18:00–24:00."}}, {"id": "closed-days", "q": {"it": "Qual è il giorno di chiusura?", "en": "Which day are you closed?"}, "a": {"it": "[DEMO] Giorni di chiusura: Lunedì.", "en": "[DEMO] Closing days: Monday."}}, {"id": "holidays", "q": {"it": "Siete aperti a Natale?", "en": "Are you open on Christmas?"}, "a": {"it": "[DEMO] Festività e ferie: Chiuso a Natale.", "en": "[DEMO] Holidays: Closed on Christmas Day."}}, {"id": "last-order", "q": {"it": "Fino a che ora si può ordinare?", "en": "Until what time can I order?"}, "a": {"it": "[DEMO] Ultimi ordini: La cucina prende ordini fino a un'ora prima della chiusura.", "en": "[DEMO] Last orders: The kitchen takes orders until one hour before closing."}}, {"id": "reservations", "q": {"it": "Posso prenotare un tavolo?", "en": "Can I book a table?"}, "a": {"it": "[DEMO] L'assistente non registra prenotazioni né ordini. Per prenotare: Per telefono o WhatsApp.", "en": "[DEMO] This assistant does not take bookings or orders. To book: By phone or WhatsApp."}}, {"id": "booking-change", "q": {"it": "Posso cancellare la prenotazione?", "en": "Can I cancel my booking?"}, "a": {"it": "[DEMO] L'assistente non registra prenotazioni né ordini. Modifiche e cancellazioni: Per cancellare, avvisateci almeno un'ora prima.", "en": "[DEMO] This assistant does not take bookings or orders. Changes and cancellations: To cancel, please tell us at least one hour before."}}, {"id": "late-arrival", "q": {"it": "Cosa succede se arrivo in ritardo?", "en": "What happens if I arrive late?"}, "a": {"it": "[DEMO] In caso di ritardo: Teniamo il tavolo per 15 minuti.", "en": "[DEMO] If you are late: We hold the table for 15 minutes."}}, {"id": "groups", "q": {"it": "Avete posto per un gruppo di 15 persone?", "en": "Can you take a large group?"}, "a": {"it": "[DEMO] Gruppi: Fino a 40 persone.", "en": "[DEMO] Groups: Up to 40 people."}}, {"id": "events", "q": {"it": "Organizzate feste di compleanno?", "en": "Do you host birthday parties?"}, "a": {"it": "[DEMO] Feste ed eventi: Sì, organizziamo compleanni e cene di gruppo: chiamateci per i dettagli.", "en": "[DEMO] Parties and events: Yes, we host birthdays and group dinners: call us for details."}}, {"id": "menu", "q": {"it": "Posso vedere il menu?", "en": "Can I see the menu?"}, "a": {"it": "[DEMO] Il nostro menu: Cucina tradizionale italiana: antipasti, primi di pasta fresca, secondi di carne e pesce, pizza e dolci fatti in casa.", "en": "[DEMO] Our menu: Traditional Italian food: starters, fresh pasta, meat and fish main courses, pizza and homemade desserts."}}, {"id": "daily-menu", "q": {"it": "Avete un menu del giorno?", "en": "Do you have a daily menu?"}, "a": {"it": "", "en": ""}}, {"id": "prices", "q": {"it": "Quanto si spende?", "en": "How much does it cost?"}, "a": {"it": "[DEMO] Prezzi indicativi: Circa 20 € a persona.", "en": "[DEMO] Typical prices: About €20 per person."}}, {"id": "cover-charge", "q": {"it": "C'è il coperto?", "en": "Is there a cover charge?"}, "a": {"it": "[DEMO] Coperto: 3 € a persona.", "en": "[DEMO] Cover charge (coperto): €3 per person."}}, {"id": "pizza", "q": {"it": "Fate la pizza?", "en": "Do you have pizza?"}, "a": {"it": "[DEMO] Pizza: Sì, pizza cotta nel forno a legna.", "en": "[DEMO] Pizza: Yes, wood-fired pizza."}}, {"id": "fish", "q": {"it": "Avete piatti di pesce?", "en": "Do you have fish dishes?"}, "a": {"it": "", "en": ""}}, {"id": "wine", "q": {"it": "Che vini avete?", "en": "What wines do you have?"}, "a": {"it": "[DEMO] Vini e bevande: Sì, abbiamo vini e bevande.", "en": "[DEMO] Wine and drinks: Yes, we have wine and drinks."}}, {"id": "allergens", "q": {"it": "Avete la lista degli allergeni?", "en": "Do you have allergen information?"}, "a": {"it": "[DEMO] Allergeni: La lista degli allergeni è disponibile in sala: chiedetela al personale. Per sicurezza, comunica sempre allergie e intolleranze al personale prima di ordinare: l'assistente non può garantire che un piatto sia adatto a te.", "en": "[DEMO] Allergens: The allergen list is available in the restaurant: please ask the staff. For your safety, always tell the staff about allergies and intolerances before ordering: this assistant cannot confirm that a dish is safe for you."}}, {"id": "gluten-free", "q": {"it": "Avete piatti senza glutine?", "en": "Do you have gluten-free options?"}, "a": {"it": "", "en": ""}}, {"id": "lactose-free", "q": {"it": "Avete piatti senza lattosio?", "en": "Do you have lactose-free dishes?"}, "a": {"it": "", "en": ""}}, {"id": "vegetarian-vegan", "q": {"it": "Avete piatti vegetariani?", "en": "Do you have vegetarian dishes?"}, "a": {"it": "[DEMO] Vegetariano e vegano: Sì, abbiamo piatti vegetariani.", "en": "[DEMO] Vegetarian and vegan: Yes, we have vegetarian dishes."}}, {"id": "kids", "q": {"it": "Avete un menu per bambini?", "en": "Do you have a kids menu?"}, "a": {"it": "[DEMO] Bambini: Sì, i bambini sono benvenuti.", "en": "[DEMO] Children: Yes, children are welcome."}}, {"id": "takeaway", "q": {"it": "Fate asporto?", "en": "Do you do takeaway?"}, "a": {"it": "[DEMO] L'assistente non registra prenotazioni né ordini. Asporto: Sì, facciamo asporto: ordinate per telefono e ritirate al ristorante.", "en": "[DEMO] This assistant does not take bookings or orders. Takeaway: Yes, we do takeaway: order by phone and pick up at the restaurant."}}, {"id": "delivery", "q": {"it": "Fate consegne a domicilio?", "en": "Do you deliver?"}, "a": {"it": "[DEMO] Consegna a domicilio: Sì, consegniamo a domicilio con Glovo, Deliveroo e Just Eat.", "en": "[DEMO] Delivery: Yes, we deliver with Glovo, Deliveroo and Just Eat."}}, {"id": "takeaway-time", "q": {"it": "Quanto tempo ci vuole per l'asporto?", "en": "How long does takeaway take?"}, "a": {"it": "[DEMO] Tempi di attesa: Circa un'ora.", "en": "[DEMO] Waiting time: About one hour."}}, {"id": "location", "q": {"it": "Dove siete?", "en": "Where are you located?"}, "a": {"it": "[DEMO] Indirizzo: Via delle Gondole 108.", "en": "[DEMO] Address: Via delle Gondole 108."}}, {"id": "parking", "q": {"it": "C'è parcheggio?", "en": "Is there parking?"}, "a": {"it": "[DEMO] Parcheggio: Parcheggio sotto il ristorante.", "en": "[DEMO] Parking: Parking below the restaurant."}}, {"id": "outdoor", "q": {"it": "Avete tavoli all'aperto?", "en": "Do you have outdoor seating?"}, "a": {"it": "[DEMO] Tavoli all'aperto: Sì, abbiamo tavoli all'aperto.", "en": "[DEMO] Outdoor seating: Yes, we have outdoor tables."}}, {"id": "pets", "q": {"it": "Posso portare il cane?", "en": "Are dogs allowed?"}, "a": {"it": "[DEMO] Animali: Sì, gli animali sono benvenuti.", "en": "[DEMO] Pets: Yes, pets are welcome."}}, {"id": "accessibility", "q": {"it": "Il locale è accessibile in sedia a rotelle?", "en": "Is it wheelchair accessible?"}, "a": {"it": "[DEMO] Accessibilità: Sì, il ristorante è accessibile in sedia a rotelle.", "en": "[DEMO] Accessibility: Yes, the restaurant is wheelchair accessible."}}, {"id": "payment", "q": {"it": "Accettate carte di credito?", "en": "Do you accept credit cards?"}, "a": {"it": "", "en": ""}}, {"id": "wifi", "q": {"it": "Avete il wifi?", "en": "Do you have wifi?"}, "a": {"it": "[DEMO] Wi-Fi: Sì, abbiamo il Wi-Fi: chiedete la password al personale.", "en": "[DEMO] Wi-Fi: Yes, we have Wi-Fi: ask the staff for the password."}}, {"id": "own-cake", "q": {"it": "Posso portare la mia torta?", "en": "Can I bring my own cake?"}, "a": {"it": "[DEMO] Torte: Sì, potete portare la vostra torta.", "en": "[DEMO] Cakes: Yes, you can bring your own cake."}}, {"id": "gift-vouchers", "q": {"it": "Fate buoni regalo?", "en": "Do you sell gift vouchers?"}, "a": {"it": "[DEMO] Buoni regalo: Sì, abbiamo buoni regalo.", "en": "[DEMO] Gift vouchers: Yes, we have gift vouchers."}}, {"id": "contact", "q": {"it": "Qual è il numero di telefono?", "en": "What is your phone number?"}, "a": {"it": "[DEMO] Contatti: +39 353 215 2597", "en": "[DEMO] Contact: +39 353 215 2597"}}]</script>
+<script>
+{
+  const data = JSON.parse(document.getElementById("faq-data").textContent);
+  const topics = JSON.parse(document.getElementById("faq-topics").textContent);
+  const engine = FaqEngine.createFaqEngine(data);
+  const $ = id => document.getElementById(id);
+  const UI = {
+    it: { sub: "Assistente virtuale — chiedi orari, prenotazioni, menu, allergeni, asporto.", demo: "DEMO — informazioni di prova",
+      ph: "Scrivi la tua domanda…", send: "Invia", hwa: "Scrivici su WhatsApp", wanote: "Apre WhatsApp con il ristorante. Telefono:",
+      hready: "Risposte pronte", htopics: "Cosa sa l'assistente", todo: "Da completare — il bot dirà di chiamare.",
+      count: (r, n) => r + " su " + n + " argomenti — " + (n - r) + " da completare con il titolare",
+      foot: "Le risposte vengono solo dalle informazioni del ristorante. Per allergie chiedere sempre al personale. Nessun messaggio viene salvato." },
+    en: { sub: "Virtual assistant — ask about hours, booking, menu, allergens, takeaway.", demo: "DEMO — sample information",
+      ph: "Type your question…", send: "Send", hwa: "Write to us on WhatsApp", wanote: "Opens WhatsApp with the restaurant. Phone:",
+      hready: "Answers ready", htopics: "What the assistant knows", todo: "Not filled in yet — the bot will say to call.",
+      count: (r, n) => r + " of " + n + " topics — " + (n - r) + " still to fill in with the owner",
+      foot: "Answers come only from the restaurant's information. For allergies always ask the staff. No message is stored." }
+  };
+  const byId = {}; data.faqs.forEach(f => { byId[f.id] = f; });
+  let lang = "it";
+  try { lang = localStorage.getItem("aios-lang") || ((navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en"); } catch (e) { /* ignore */ }
+  if (!UI[lang]) lang = "it";
+
+  const log = $("log");
+  const add = (text, cls) => { const d = document.createElement("div"); d.className = "m " + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; };
+  // Reply in the language the guest chose. Text always comes from the approved data (GUARDRAILS.md G1).
+  const ask = q => {
+    const r = engine.answer(q);
+    if (r.type === "empty") return;
+    add(q, "u");
+    if (r.type === "answer") add(byId[r.id].answer[lang] || r.text, "b");
+    else add(data.fallback[lang] || r.text, "b f");
+  };
+
+  const ul = $("topics");
+  function render() {
+    const t = UI[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+    $("sub").textContent = t.sub; $("demo").textContent = t.demo; $("q").placeholder = t.ph; $("send").textContent = t.send;
+    $("h-wa").textContent = t.hwa; $("wa-note").textContent = t.wanote; $("h-ready").textContent = t.hready;
+    $("h-topics").textContent = t.htopics; $("foot").textContent = t.foot;
+    const ready = topics.filter(x => x.a.it).length;
+    $("pbar").style.width = Math.round(100 * ready / topics.length) + "%";
+    $("pcount").textContent = t.count(ready, topics.length);
+    ul.textContent = "";
+    topics.forEach(x => {
+      const li = document.createElement("li"); li.className = x.a.it ? "ok" : "no";
+      const b = document.createElement("b"); b.textContent = x.q[lang];
+      const s = document.createElement("span"); s.textContent = x.a[lang] ? x.a[lang].replace(/^\[DEMO\]\s*/, "") : t.todo;
+      li.append(b, s); ul.appendChild(li);
+    });
+    log.textContent = "";
+    add((data.welcome && data.welcome[lang]) || "", "b");
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+    lang = b.dataset.l;
+    try { localStorage.setItem("aios-lang", lang); } catch (e) { /* ignore */ }
+    render();
+  }));
+
+  if (data.demo) $("demo").hidden = false;
+  $("f").addEventListener("submit", e => { e.preventDefault(); const i = $("q"); ask(i.value); i.value = ""; });
+  render();
+  addEventListener("claude:export", e => e.detail.setRows("#topics", topics.map(x => ({ Question: x.q[lang], Answer: x.a[lang] || UI[lang].todo }))));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
