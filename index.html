@@ -9,7 +9,7 @@
 <meta property="og:description" content="Assistente virtuale · Virtual assistant — orari, prenotazioni, menu, allergeni / hours, booking, menu, allergens">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A restaurant assistant chat page in Italian and English. Guests type questions about hours, booking, menu, allergens, takeaway or parking and get the restaurant's own answers. It also has a WhatsApp button and a checklist of which answers are ready or still missing.">
+<meta name="claude:search" content="A restaurant assistant chat page in Italian and English. Guests type questions about hours, booking, menu, allergens, takeaway or parking and get the restaurant\'s own answers. It has a WhatsApp button and a folded list of frequently asked questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -41,14 +41,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .side h2,section h2{font:700 22px/1.2 "Playfair Display",Georgia,serif;margin:0 0 10px}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:14px;min-height:48px}
 .side p{color:var(--muted);font-size:14px;margin:8px 0 18px}
-.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
-.count{font-size:15px;margin:8px 0 0}
-section{padding:8px 16px 40px}
-ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+.faq{border:1px solid var(--line);border-radius:12px;margin-top:6px}
+.faq summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"📁";font-size:18px}.faq[open] summary::before{content:"📂"}
+.faq summary .n{color:var(--muted);font-weight:400}
+.faq ul{padding:0 10px 10px;max-height:60vh;overflow-y:auto}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 li{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 li b{display:block;font-size:14px}
 li span{font-size:14px;color:var(--muted)}
-li.no{border-style:dashed}li.no b::before{content:"○ ";color:var(--red)}li.ok b::before{content:"✓ ";color:var(--wa)}
 footer{color:var(--muted);font-size:13px;padding:0 16px 30px}
 </style>
 </head>
@@ -78,16 +80,12 @@ footer{color:var(--muted);font-size:13px;padding:0 16px 30px}
     <h2 id="h-wa">Scrivici su WhatsApp</h2>
     <a class="wa" href="https://wa.me/393532152597" target="_blank" rel="noopener">WhatsApp · +39 353 215 2597</a>
     <p><span id="wa-note">Apre WhatsApp con il ristorante. Telefono:</span> +39 353 215 2597</p>
-    <h2 id="h-ready">Risposte pronte</h2>
-    <div class="bar" aria-hidden="true"><i id="pbar"></i></div>
-    <p class="count" id="pcount"></p>
+    <details class="faq" id="faq-box">
+      <summary><span id="h-topics">Domande frequenti</span> <span id="faq-n" class="n"></span></summary>
+      <ul id="topics"></ul>
+    </details>
   </div>
 </main>
-
-<section class="wrap">
-  <h2 id="h-topics">Cosa sa l'assistente</h2>
-  <ul id="topics"></ul>
-</section>
 <footer class="wrap" id="foot">Le risposte vengono solo dalle informazioni del ristorante. Per allergie chiedere sempre al personale. Nessun messaggio viene salvato.</footer>
 
 <script>/*
@@ -338,13 +336,11 @@ footer{color:var(--muted);font-size:13px;padding:0 16px 30px}
   const UI = {
     it: { sub: "Assistente virtuale — chiedi orari, prenotazioni, menu, allergeni, asporto.", demo: "DEMO — informazioni di prova",
       ph: "Scrivi la tua domanda…", send: "Invia", hwa: "Scrivici su WhatsApp", wanote: "Apre WhatsApp con il ristorante. Telefono:",
-      hready: "Risposte pronte", htopics: "Cosa sa l'assistente", todo: "Da completare — il bot dirà di chiamare.",
-      count: (r, n) => r + " su " + n + " argomenti — " + (n - r) + " da completare con il titolare",
+      htopics: "Domande frequenti",
       foot: "Le risposte vengono solo dalle informazioni del ristorante. Per allergie chiedere sempre al personale. Nessun messaggio viene salvato." },
     en: { sub: "Virtual assistant — ask about hours, booking, menu, allergens, takeaway.", demo: "DEMO — sample information",
       ph: "Type your question…", send: "Send", hwa: "Write to us on WhatsApp", wanote: "Opens WhatsApp with the restaurant. Phone:",
-      hready: "Answers ready", htopics: "What the assistant knows", todo: "Not filled in yet — the bot will say to call.",
-      count: (r, n) => r + " of " + n + " topics — " + (n - r) + " still to fill in with the owner",
+      htopics: "Frequently asked questions",
       foot: "Answers come only from the restaurant's information. For allergies always ask the staff. No message is stored." }
   };
   const byId = {}; data.faqs.forEach(f => { byId[f.id] = f; });
@@ -369,16 +365,16 @@ footer{color:var(--muted);font-size:13px;padding:0 16px 30px}
     document.documentElement.lang = lang;
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
     $("sub").textContent = t.sub; $("demo").textContent = t.demo; $("q").placeholder = t.ph; $("send").textContent = t.send;
-    $("h-wa").textContent = t.hwa; $("wa-note").textContent = t.wanote; $("h-ready").textContent = t.hready;
+    $("h-wa").textContent = t.hwa; $("wa-note").textContent = t.wanote;
     $("h-topics").textContent = t.htopics; $("foot").textContent = t.foot;
-    const ready = topics.filter(x => x.a.it).length;
-    $("pbar").style.width = Math.round(100 * ready / topics.length) + "%";
-    $("pcount").textContent = t.count(ready, topics.length);
+    // Customers see only answered topics, folded away; the owner's to-do list stays in the owner form.
+    const answered = topics.filter(x => x.a[lang]);
+    $("faq-n").textContent = "(" + answered.length + ")";
     ul.textContent = "";
-    topics.forEach(x => {
-      const li = document.createElement("li"); li.className = x.a.it ? "ok" : "no";
+    answered.forEach(x => {
+      const li = document.createElement("li");
       const b = document.createElement("b"); b.textContent = x.q[lang];
-      const s = document.createElement("span"); s.textContent = x.a[lang] ? x.a[lang].replace(/^\[DEMO\]\s*/, "") : t.todo;
+      const s = document.createElement("span"); s.textContent = x.a[lang].replace(/^\[DEMO\]\s*/, "");
       li.append(b, s); ul.appendChild(li);
     });
     log.textContent = "";
@@ -393,7 +389,7 @@ footer{color:var(--muted);font-size:13px;padding:0 16px 30px}
   if (data.demo) $("demo").hidden = false;
   $("f").addEventListener("submit", e => { e.preventDefault(); const i = $("q"); ask(i.value); i.value = ""; });
   render();
-  addEventListener("claude:export", e => e.detail.setRows("#topics", topics.map(x => ({ Question: x.q[lang], Answer: x.a[lang] || UI[lang].todo }))));
+  addEventListener("claude:export", e => e.detail.setRows("#topics", topics.filter(x => x.a[lang]).map(x => ({ Question: x.q[lang], Answer: x.a[lang] }))));
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
